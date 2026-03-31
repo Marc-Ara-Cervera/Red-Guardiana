@@ -2,6 +2,7 @@
   "project_info": {
     "project_number": "93614431709",
     "project_id": "red-guardiana-1344a",
+    "firebase_url": "https://red-guardiana-1344a-default-rtdb.europe-west1.firebasedatabase.app",
     "storage_bucket": "red-guardiana-1344a.firebasestorage.app"
   },
   "client": [
