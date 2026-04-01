@@ -19,6 +19,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SmallFloatingActionButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,6 +29,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import com.tfg.redguardiana.model.SafeHaven
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -51,6 +61,7 @@ import com.tfg.redguardiana.MainViewModel
 import com.tfg.redguardiana.R
 import com.tfg.redguardiana.model.StaticReport
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MapScreen(viewModel: MainViewModel) {
     val context = LocalContext.current
@@ -83,6 +94,7 @@ fun MapScreen(viewModel: MainViewModel) {
     var hasCenteredCamera by remember { mutableStateOf(false) }
     var showReportDialog by remember { mutableStateOf(false) }
     var reportLatLng by remember { mutableStateOf<LatLng?>(null) }
+    var showHavensSheet by remember { mutableStateOf(false) }
 
     LaunchedEffect(currentLocation) {
         currentLocation?.let { loc ->
@@ -265,47 +277,73 @@ fun MapScreen(viewModel: MainViewModel) {
         }
 
         // Se superpondrán los controles aquí
-        ControlsOverlay(
-            isGuardian = isGuardian,
-            myUid = myUid,
-            emergencyContacts = emergencyContacts,
-            myEscortRequest = myEscortRequest,
-            pendingEscorts = pendingEscorts,
-            lastRecordingPath = lastRecordingPath,
-            onRequestEscort = { viewModel.requestEscort() },
-            onAcceptEscort = { id -> viewModel.acceptEscort(id) },
-            onFinishEscort = { id, fb -> viewModel.finishEscort(id, fb) },
-            onAddContact = { phone -> viewModel.addEmergencyContact(phone) },
-            onRemoveContact = { phone -> viewModel.removeEmergencyContact(phone) },
-            onGuardianRegisterContent = { viewModel.registerAsGuardian() },
-            onSosTriggered = { viewModel.triggerSos(context) },
-            onSosForEscortTriggered = { req -> viewModel.triggerSosForEscort(context, req) },
-            onOrangeAlertTriggered = { viewModel.triggerOrangeAlert() },
-            myPhoneNumber = myPhoneNumber,
-            verifiedFriends = verifiedFriends,
-            friendRequests = friendRequests,
-            searchCandidateStatus = searchCandidateStatus,
-            onUpdateMyPhone = { phone -> viewModel.updateMyPhoneNumber(phone) },
-            onSearchPhone = { phone -> viewModel.searchUserByPhone(phone) },
-            onSendFriendRequest = { phone -> viewModel.sendFriendRequest(phone) },
-            onAcceptFriendRequest = { req -> viewModel.acceptFriendRequest(req) },
-            onRemoveFriend = { uid -> viewModel.removeFriend(uid) }
-        )
-
-        // Botón temporal de inyección para TFG
-        if (safeHavens.isEmpty()) {
-            SmallFloatingActionButton(
-                onClick = {
-                    val lat = currentLocation?.latitude ?: 40.4180
-                    val lng = currentLocation?.longitude ?: -3.7050
-                    viewModel.injectSimulatedSafeHavens(lat, lng)
-                },
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(top = 90.dp, end = 16.dp),
-                containerColor = MaterialTheme.colorScheme.tertiary
+        // Barra de búsqueda / Top bar del mapa
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = 16.dp, start = 16.dp, end = 16.dp)
+                .fillMaxWidth()
+        ) {
+            Surface(
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
+                shape = RoundedCornerShape(24.dp),
+                shadowElevation = 4.dp
             ) {
-                Icon(Icons.Filled.AddLocation, contentDescription = "Inyectar Lugares", tint = Color.White)
+                androidx.compose.foundation.layout.Row(
+                    modifier = Modifier
+                        .clickable { showHavensSheet = true }
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(androidx.compose.material.icons.Icons.Default.AddLocation, contentDescription = "Search", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        text = "¿A dónde vas? Busca calles o zonas...",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(start = 12.dp)
+                    )
+                }
+            }
+        }
+
+        // Eliminado botón de inyección para TFG por falta de función en ViewModel
+    }
+
+    if (showHavensSheet) {
+        val sheetState = rememberModalBottomSheetState()
+        ModalBottomSheet(
+            onDismissRequest = { showHavensSheet = false },
+            sheetState = sheetState
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text("Puntos Seguros Cercanos", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Spacer(modifier = Modifier.height(16.dp))
+                LazyColumn {
+                    items(safeHavens) { haven ->
+                        Surface(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp)
+                                .clickable {
+                                    showHavensSheet = false
+                                    cameraPositionState.move(CameraUpdateFactory.newLatLngZoom(haven.toLatLng(), 16f))
+                                },
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Column(modifier = Modifier.padding(16.dp)) {
+                                Text(text = haven.name, fontWeight = FontWeight.Bold)
+                                Text(text = haven.type, style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+                    if (safeHavens.isEmpty()) {
+                        item {
+                            Text("No hay puntos seguros en tu zona.", color = Color.Gray, modifier = Modifier.padding(16.dp))
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(24.dp))
             }
         }
     }
