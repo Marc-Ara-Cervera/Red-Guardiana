@@ -142,6 +142,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun checkOnboarding() {
         viewModelScope.launch {
+            if (auth.currentUser == null) {
+                try {
+                    auth.signInAnonymously().await()
+                } catch (e: Exception) {
+                    Log.e(TAG, "Anonymous sign-in failed: ${e.message}")
+                    _needsOnboarding.value = true
+                    return@launch
+                }
+            }
             val uid = auth.currentUser?.uid ?: run {
                 _needsOnboarding.value = true
                 return@launch
@@ -437,17 +446,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val uid = myUid ?: return@launch
             val ref = database.reference.child("users").child(uid)
-            val initial = mapOf(
-                "name" to name,
-                "avatarBase64" to (avatarBase64 ?: ""),
-                "isGuardian" to false,
-                "isVerified" to false,
-                "reputation" to 0,
-                "helpsCount" to 0,
-                "escortsCount" to 0,
-                "totalRating" to 0.0,
-                "ratingCount" to 0
-            )
+            val initial = buildMap<String, Any> {
+                put("name", name)
+                if (avatarBase64 != null) put("avatarBase64", avatarBase64)
+                put("isGuardian", false)
+                put("isVerified", false)
+                put("reputation", 0)
+                put("helpsCount", 0)
+                put("escortsCount", 0)
+                put("totalRating", 0.0)
+                put("ratingCount", 0)
+            }
             ref.updateChildren(initial).await()
             _needsOnboarding.value = false
         }
