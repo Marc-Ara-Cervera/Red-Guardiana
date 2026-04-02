@@ -479,6 +479,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun acceptEscort(requestId: String) {
+        viewModelScope.launch {
+            val uid = myUid ?: return@launch
+            database.reference.child("escort_requests").child(requestId).updateChildren(
+                mapOf("guardianUid" to uid, "status" to "active")
+            ).await()
+        }
+    }
+
     fun finishEscort(requestId: String, rating: Int) {
         viewModelScope.launch {
             val snapshot = database.reference.child("escort_requests").child(requestId).get().await()
@@ -523,6 +532,33 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 "senderPhotoBase64" to avatar
             )
             database.reference.child("static_reports").push().setValue(data).await()
+        }
+    }
+
+    fun confirmReport(reportId: String) {
+        viewModelScope.launch {
+            val uid = myUid ?: return@launch
+            val ref = database.reference.child("static_reports").child(reportId)
+            ref.runTransaction(object : Transaction.Handler {
+                override fun doTransaction(currentData: MutableData): Transaction.Result {
+                    val reportMap = currentData.value as? MutableMap<Any, Any> ?: return Transaction.success(currentData)
+                    
+                    val confirms = reportMap["confirms"] as? MutableMap<String, Boolean> ?: mutableMapOf()
+                    if (confirms.containsKey(uid)) {
+                        return Transaction.success(currentData) // Already confirmed
+                    }
+                    
+                    confirms[uid] = true
+                    reportMap["confirms"] = confirms
+                    
+                    val currentCount = (reportMap["confirmations"] as? Long) ?: 0L
+                    reportMap["confirmations"] = currentCount + 1
+                    
+                    currentData.value = reportMap
+                    return Transaction.success(currentData)
+                }
+                override fun onComplete(error: DatabaseError?, committed: Boolean, currentData: DataSnapshot?) {}
+            })
         }
     }
 

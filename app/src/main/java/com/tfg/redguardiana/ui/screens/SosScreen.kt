@@ -55,11 +55,12 @@ import com.tfg.redguardiana.ui.FeedbackDialog
 import com.tfg.redguardiana.MainViewModel
 
 @Composable
-fun SosScreen(viewModel: MainViewModel) {
+fun SosScreen(viewModel: MainViewModel, navController: androidx.navigation.NavController) {
     val context = LocalContext.current
     val myEscortRequest by viewModel.myEscortRequest.collectAsState()
     val nearestGuardian by viewModel.nearestGuardianInfo.collectAsState()
     val isGuardian by viewModel.isGuardian.collectAsState()
+    val activeAlertMode by viewModel.activeAlertMode.collectAsState()
     var showFeedbackDialog by remember { mutableStateOf(false) }
 
     Column(
@@ -105,6 +106,28 @@ fun SosScreen(viewModel: MainViewModel) {
                 modifier = Modifier.padding(bottom = 32.dp, top = 16.dp)
             )
 
+            // Banner cancelar
+            androidx.compose.animation.AnimatedVisibility(
+                visible = activeAlertMode != null,
+                modifier = Modifier.padding(bottom = 24.dp).fillMaxWidth()
+            ) {
+                val bannerColor = if (activeAlertMode == "red") Color(0xFFF44336) else Color(0xFFFF9800)
+                val bannerText = if (activeAlertMode == "red") "🆘 MODO SOS ACTIVO" else "⚠️ MODO PRECAUCIÓN ACTIVO"
+                Button(
+                    onClick = { viewModel.cancelAlert() },
+                    colors = ButtonDefaults.buttonColors(containerColor = bannerColor),
+                    shape = RoundedCornerShape(24.dp),
+                    modifier = Modifier.fillMaxWidth().height(56.dp)
+                ) {
+                    Text(
+                        text = "$bannerText  —  DESACTIVAR",
+                        color = Color.White,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 14.sp
+                    )
+                }
+            }
+
             // ALERTA ROJA
             val infiniteTransition = rememberInfiniteTransition(label = "sosPulse")
             val sosScale by infiniteTransition.animateFloat(
@@ -117,7 +140,10 @@ fun SosScreen(viewModel: MainViewModel) {
                 label = "sosScale"
             )
             Button(
-                onClick = { viewModel.triggerSos(context) },
+                onClick = { 
+                    viewModel.triggerSos(context)
+                    navController.navigate("map") { launchSingleTop = true }
+                },
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary),
                 shape = RoundedCornerShape(24.dp),
                 modifier = Modifier
@@ -155,7 +181,10 @@ fun SosScreen(viewModel: MainViewModel) {
 
             // ALERTA NARANJA
             Button(
-                onClick = { viewModel.triggerOrangeAlert() },
+                onClick = { 
+                    viewModel.triggerOrangeAlert()
+                    navController.navigate("map") { launchSingleTop = true }
+                },
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
                 shape = RoundedCornerShape(24.dp),
                 modifier = Modifier.fillMaxWidth()

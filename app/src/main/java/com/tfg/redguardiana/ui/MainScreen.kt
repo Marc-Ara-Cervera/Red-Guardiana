@@ -30,7 +30,7 @@ fun MainScreen(viewModel: MainViewModel) {
                 MapScreen(viewModel = viewModel)
             }
             composable("sos") {
-                SosScreen(viewModel = viewModel)
+                SosScreen(viewModel = viewModel, navController = navController)
             }
             composable("reports") {
                 ReportsScreen(viewModel = viewModel)

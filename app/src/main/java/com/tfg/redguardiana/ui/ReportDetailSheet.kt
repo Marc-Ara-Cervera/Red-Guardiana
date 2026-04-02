@@ -14,6 +14,10 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -33,7 +37,8 @@ import kotlin.math.abs
 @Composable
 fun ReportDetailSheet(
     report: StaticReport,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit = {}
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
 
@@ -110,7 +115,7 @@ fun ReportDetailSheet(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            Row(modifier = Modifier.fillMaxWidth()) {
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedButton(
                     onClick = onDismiss,
                     modifier = Modifier.weight(1f)
@@ -118,14 +123,15 @@ fun ReportDetailSheet(
                     Text("Cerrar")
                 }
                 Spacer(modifier = Modifier.width(12.dp))
-                OutlinedButton(
+                Button(
                     onClick = {
-                        // Aquí se podría implementar "confirmar zona" en el futuro
+                        onConfirm()
                         onDismiss()
                     },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
-                    Text("⚠️ Confirmar zona")
+                    Text("⚠️ Confirmar zona (${report.confirmations})", fontSize = 13.sp)
                 }
             }
 

@@ -94,7 +94,7 @@ fun ReportsScreen(viewModel: MainViewModel) {
             }
         }
 
-        // Panel Inferior
+        // Panel Inferior Unificado
         AnimatedVisibility(
             visible = true,
             modifier = Modifier
@@ -109,8 +109,9 @@ fun ReportsScreen(viewModel: MainViewModel) {
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
-                    modifier = Modifier.padding(top = 16.dp, bottom = 24.dp)
+                    modifier = Modifier.padding(top = 16.dp, bottom = 32.dp)
                 ) {
+                    // Cucharón / Handle
                     Box(
                         modifier = Modifier
                             .width(48.dp)
@@ -121,6 +122,7 @@ fun ReportsScreen(viewModel: MainViewModel) {
 
                     Spacer(modifier = Modifier.height(24.dp))
 
+                    // Header
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -148,11 +150,12 @@ fun ReportsScreen(viewModel: MainViewModel) {
 
                     Spacer(modifier = Modifier.height(24.dp))
 
+                    // Tarjetas deslizables (Row con scroll y padding interno en lugar de externo)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .horizontalScroll(rememberScrollState())
-                            .padding(horizontal = 24.dp),
+                            .padding(horizontal = 24.dp), // Padding interno para que no corte repentinamente en la pantalla
                         horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         if (staticReports.isEmpty()) {
@@ -196,7 +199,8 @@ fun ReportsScreen(viewModel: MainViewModel) {
     selectedReport?.let { report ->
         ReportDetailSheet(
             report = report,
-            onDismiss = { selectedReport = null }
+            onDismiss = { selectedReport = null },
+            onConfirm = { viewModel.confirmReport(report.id) }
         )
     }
 }

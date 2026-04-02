@@ -1,0 +1,28 @@
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:generateDebugResValues UP-TO-DATE
+> Task :app:processDebugGoogleServices UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+
+> Task :app:compileDebugKotlin
+w: file:///C:/Users/arace/AndroidStudioProjects/RedGuardiana/app/src/main/java/com/tfg/redguardiana/MainViewModel.kt:475:137 'constructor(): MediaRecorder' is deprecated. Deprecated in Java.
+w: file:///C:/Users/arace/AndroidStudioProjects/RedGuardiana/app/src/main/java/com/tfg/redguardiana/ui/screens/ProfileScreen.kt:69:45 'static fun getBitmap(p0: ContentResolver!, p1: Uri!): Bitmap!' is deprecated. Deprecated in Java.
+w: file:///C:/Users/arace/AndroidStudioProjects/RedGuardiana/app/src/main/java/com/tfg/redguardiana/ui/screens/ProfileScreen.kt:304:25 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file:///C:/Users/arace/AndroidStudioProjects/RedGuardiana/app/src/main/java/com/tfg/redguardiana/ui/screens/ProfileScreen.kt:306:25 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file:///C:/Users/arace/AndroidStudioProjects/RedGuardiana/app/src/main/java/com/tfg/redguardiana/ui/screens/ProfileScreen.kt:308:25 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file:///C:/Users/arace/AndroidStudioProjects/RedGuardiana/app/src/main/java/com/tfg/redguardiana/ui/screens/SosScreen.kt:197:47 'val Icons.Filled.DirectionsWalk: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.DirectionsWalk.
+
+BUILD SUCCESSFUL in 3s
+15 actionable tasks: 1 executed, 14 up-to-date

@@ -101,6 +101,7 @@ fun MapScreen(viewModel: MainViewModel) {
     var showReportDialog by remember { mutableStateOf(false) }
     var reportLatLng by remember { mutableStateOf<LatLng?>(null) }
     var showHavensSheet by remember { mutableStateOf(false) }
+    var pendingEscortToAccept by remember { mutableStateOf<com.tfg.redguardiana.model.EscortRequest?>(null) }
 
     LaunchedEffect(currentLocation) {
         currentLocation?.let { loc ->
@@ -133,7 +134,8 @@ fun MapScreen(viewModel: MainViewModel) {
     selectedReport?.let { report ->
         ReportDetailSheet(
             report = report,
-            onDismiss = { selectedReport = null }
+            onDismiss = { selectedReport = null },
+            onConfirm = { viewModel.confirmReport(report.id) }
         )
     }
 
@@ -146,6 +148,27 @@ fun MapScreen(viewModel: MainViewModel) {
             confirmButton = {
                 Button(onClick = { viewModel.clearIncomingEmergencyMessage() }) {
                     Text("Entendido")
+                }
+            }
+        )
+    }
+
+    pendingEscortToAccept?.let { req ->
+        AlertDialog(
+            onDismissRequest = { pendingEscortToAccept = null },
+            title = { Text("Aceptar Acompañamiento") },
+            text = { Text("¿Deseas aceptar esta solicitud y compartir tu ubicación para acompañar a esta persona?") },
+            confirmButton = {
+                Button(onClick = {
+                    viewModel.acceptEscort(req.id)
+                    pendingEscortToAccept = null
+                }) {
+                    Text("Aceptar")
+                }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { pendingEscortToAccept = null }) {
+                    Text("Cancelar")
                 }
             }
         )
@@ -240,8 +263,12 @@ fun MapScreen(viewModel: MainViewModel) {
                     Marker(
                         state = MarkerState(position = LatLng(req.latitude, req.longitude)),
                         title = "🚶 Solicitud: ${req.victimUid.take(5)}",
-                        snippet = "Esperando guardián...",
-                        icon = defaultEscortIcon
+                        snippet = "Esperando guardián... (Toca para aceptar)",
+                        icon = defaultEscortIcon,
+                        onClick = {
+                            pendingEscortToAccept = req
+                            true
+                        }
                     )
                 }
             }
@@ -255,18 +282,20 @@ fun MapScreen(viewModel: MainViewModel) {
             }
         }
 
-        // Issue 3: Banner de modo alerta activo en la parte superior
+        // Issue 3: Banner de modo alerta activo (corregido a la parte de abajo)
         AnimatedVisibility(
             visible = activeAlertMode != null,
-            modifier = Modifier.align(Alignment.TopCenter),
-            enter = slideInVertically { -it } + fadeIn(),
-            exit = slideOutVertically { -it } + fadeOut()
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 24.dp),
+            enter = slideInVertically { it } + fadeIn(),
+            exit = slideOutVertically { it } + fadeOut()
         ) {
             val bannerColor = if (activeAlertMode == "red") Color(0xFFF44336) else Color(0xFFFF9800)
             val bannerText = if (activeAlertMode == "red") "🆘 MODO SOS ACTIVO" else "⚠️ MODO PRECAUCIÓN ACTIVO"
             Column(
                 modifier = Modifier
-                    .padding(top = 16.dp, start = 16.dp, end = 16.dp)
+                    .padding(horizontal = 16.dp)
                     .fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -288,10 +317,7 @@ fun MapScreen(viewModel: MainViewModel) {
 
         // Se superpondrán los controles aquí
         // Barra de búsqueda / Top bar del mapa
-        val searchBarTopPadding by animateDpAsState(
-            targetValue = if (activeAlertMode != null) 72.dp else 16.dp,
-            label = "searchBarTopPadding"
-        )
+        val searchBarTopPadding = 16.dp
         Box(
             modifier = Modifier
                 .align(Alignment.TopCenter)

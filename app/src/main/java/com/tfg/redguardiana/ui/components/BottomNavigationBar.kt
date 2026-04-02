@@ -76,11 +76,11 @@ fun BottomNavigationBar(navController: NavController) {
             .fillMaxWidth()
             .shadow(
                 elevation = 20.dp,
-                shape = RoundedCornerShape(topStart = 48.dp, topEnd = 48.dp),
+                shape = androidx.compose.ui.graphics.RectangleShape,
                 ambientColor = MaterialTheme.colorScheme.onSurface,
                 spotColor = MaterialTheme.colorScheme.onSurface
             ),
-        shape = RoundedCornerShape(topStart = 48.dp, topEnd = 48.dp)
+        shape = androidx.compose.ui.graphics.RectangleShape
     ) {
         Row(
             modifier = Modifier

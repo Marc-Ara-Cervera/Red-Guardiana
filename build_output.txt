@@ -1,7 +1,6 @@
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :app:preBuild UP-TO-DATE
 > Task :app:preDebugBuild UP-TO-DATE
-> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
-> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :app:checkDebugAarMetadata UP-TO-DATE
 > Task :app:generateDebugResValues UP-TO-DATE
 > Task :app:processDebugGoogleServices UP-TO-DATE
@@ -16,29 +15,11 @@
 > Task :app:processDebugManifest UP-TO-DATE
 > Task :app:processDebugManifestForPackage UP-TO-DATE
 > Task :app:processDebugResources UP-TO-DATE
-> Task :app:javaPreCompileDebug UP-TO-DATE
-> Task :app:mergeDebugShaders UP-TO-DATE
-> Task :app:compileDebugShaders NO-SOURCE
-> Task :app:generateDebugAssets UP-TO-DATE
-> Task :app:mergeDebugAssets UP-TO-DATE
-> Task :app:compressDebugAssets UP-TO-DATE
-> Task :app:checkDebugDuplicateClasses UP-TO-DATE
-> Task :app:desugarDebugFileDependencies UP-TO-DATE
-> Task :app:mergeExtDexDebug UP-TO-DATE
-> Task :app:mergeLibDexDebug UP-TO-DATE
-> Task :app:mergeDebugJniLibFolders UP-TO-DATE
-> Task :app:mergeDebugNativeLibs UP-TO-DATE
-> Task :app:stripDebugDebugSymbols UP-TO-DATE
-> Task :app:validateSigningDebug UP-TO-DATE
-> Task :app:writeDebugAppMetadata UP-TO-DATE
-> Task :app:writeDebugSigningConfigVersions UP-TO-DATE
 
 > Task :app:compileDebugKotlin FAILED
-e: file:///C:/Users/arace/AndroidStudioProjects/RedGuardiana/app/src/main/java/com/tfg/redguardiana/MainActivity.kt:14:38 Unresolved reference 'RedGuardianaTheme'.
-e: file:///C:/Users/arace/AndroidStudioProjects/RedGuardiana/app/src/main/java/com/tfg/redguardiana/MainActivity.kt:21:13 Unresolved reference 'RedGuardianaTheme'.
-e: file:///C:/Users/arace/AndroidStudioProjects/RedGuardiana/app/src/main/java/com/tfg/redguardiana/MainActivity.kt:22:17 @Composable invocations can only happen from the context of a @Composable function
-e: file:///C:/Users/arace/AndroidStudioProjects/RedGuardiana/app/src/main/java/com/tfg/redguardiana/MainActivity.kt:41:5 Unresolved reference 'RedGuardianaTheme'.
-e: file:///C:/Users/arace/AndroidStudioProjects/RedGuardiana/app/src/main/java/com/tfg/redguardiana/MainActivity.kt:42:9 @Composable invocations can only happen from the context of a @Composable function
+e: file:///C:/Users/arace/AndroidStudioProjects/RedGuardiana/app/src/main/java/com/tfg/redguardiana/ui/screens/ProfileScreen.kt:157:37 Try catch is not supported around composable function invocations.
+e: file:///C:/Users/arace/AndroidStudioProjects/RedGuardiana/app/src/main/java/com/tfg/redguardiana/ui/screens/ProfileScreen.kt:164:79 Unresolved reference 'clip'.
+e: file:///C:/Users/arace/AndroidStudioProjects/RedGuardiana/app/src/main/java/com/tfg/redguardiana/ui/screens/SosScreen.kt:176:70 Null cannot be a value of a non-null type 'kotlin.Int'.
 
 FAILURE: Build failed with an exception.
 
@@ -54,4 +35,4 @@ Execution failed for task ':app:compileDebugKotlin'.
 > Get more help at https://help.gradle.org.
 
 BUILD FAILED in 1s
-29 actionable tasks: 1 executed, 28 up-to-date
+15 actionable tasks: 1 executed, 14 up-to-date

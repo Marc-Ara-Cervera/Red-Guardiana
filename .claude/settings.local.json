@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./gradlew assembleDebug)",
+      "Bash(xargs grep:*)",
+      "Bash(cp app/src/main/java/com/tfg/redguardiana/ui/MainScreen.kt .worktrees/feature/user-profile/app/src/main/java/com/tfg/redguardiana/ui/)",
+      "Bash(cp -r app/src/main/java/com/tfg/redguardiana/ui/components .worktrees/feature/user-profile/app/src/main/java/com/tfg/redguardiana/ui/)",
+      "Bash(cp app/src/main/java/com/tfg/redguardiana/ui/screens/ProfileScreen.kt .worktrees/feature/user-profile/app/src/main/java/com/tfg/redguardiana/ui/screens/)",
+      "Bash(cp app/src/main/java/com/tfg/redguardiana/ui/screens/ReportsScreen.kt .worktrees/feature/user-profile/app/src/main/java/com/tfg/redguardiana/ui/screens/)",
+      "Bash(cp app/src/main/java/com/tfg/redguardiana/ui/theme/Type.kt .worktrees/feature/user-profile/app/src/main/java/com/tfg/redguardiana/ui/theme/)",
+      "Bash(./gradlew clean:*)",
+      "Bash(./gradlew testDebugUnitTest)",
+      "Bash(grep -E \"\\\\.\\(kt\\)$\")",
+      "Bash(find:*)"
+    ]
+  }
+}
