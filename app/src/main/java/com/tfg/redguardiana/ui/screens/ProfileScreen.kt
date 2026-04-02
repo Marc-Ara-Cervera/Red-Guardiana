@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -17,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import android.graphics.BitmapFactory
@@ -51,6 +54,8 @@ fun ProfileScreen(viewModel: MainViewModel) {
     
     val context = LocalContext.current
     var showVettingDialog by remember { mutableStateOf(false) }
+    var isEditingName by remember { mutableStateOf(false) }
+    var nameInput by remember(userName) { mutableStateOf(userName) }
 
     val level = when {
         reputation > 500 -> "Nivel Platino"
@@ -190,10 +195,43 @@ fun ProfileScreen(viewModel: MainViewModel) {
                         }
 
                         Spacer(modifier = Modifier.height(16.dp))
-                        Text(
-                            text = userName,
-                            style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
+                        ) {
+                            if (isEditingName) {
+                                OutlinedTextField(
+                                    value = nameInput,
+                                    onValueChange = { nameInput = it },
+                                    singleLine = true,
+                                    textStyle = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+                                    modifier = Modifier.weight(1f),
+                                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                                    keyboardActions = KeyboardActions(onDone = {
+                                        if (nameInput.isNotBlank()) {
+                                            viewModel.updateName(nameInput.trim())
+                                            isEditingName = false
+                                        }
+                                    })
+                                )
+                                IconButton(onClick = {
+                                    if (nameInput.isNotBlank()) {
+                                        viewModel.updateName(nameInput.trim())
+                                        isEditingName = false
+                                    }
+                                }) {
+                                    Icon(Icons.Filled.Check, contentDescription = "Confirmar nombre", tint = MaterialTheme.colorScheme.primary)
+                                }
+                            } else {
+                                Text(
+                                    text = userName,
+                                    style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                                )
+                                IconButton(onClick = { isEditingName = true }) {
+                                    Icon(Icons.Filled.Edit, contentDescription = "Editar nombre", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                        }
                         Text(
                             text = "UID: ${uid?.take(8) ?: "Desconocido"} • $level",
                             style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -231,10 +269,10 @@ fun ProfileScreen(viewModel: MainViewModel) {
                                 }
                                 Switch(
                                     checked = isGuardian,
-                                    onCheckedChange = { 
+                                    onCheckedChange = { checked ->
                                         if (isVerified) {
-                                            if (it) viewModel.registerAsGuardian()
-                                            // Handle unregistering if needed in a future iteration
+                                            if (checked) viewModel.registerAsGuardian()
+                                            else viewModel.unregisterAsGuardian()
                                         } else {
                                             Toast.makeText(context, "Debes certificar tu identidad primero.", Toast.LENGTH_SHORT).show()
                                         }

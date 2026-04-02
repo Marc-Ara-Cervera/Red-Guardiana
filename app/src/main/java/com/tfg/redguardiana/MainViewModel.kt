@@ -115,6 +115,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _ratingCount = MutableStateFlow(0)
     val ratingCount: StateFlow<Int> = _ratingCount.asStateFlow()
 
+    private val _needsOnboarding = MutableStateFlow<Boolean?>(null)
+    val needsOnboarding: StateFlow<Boolean?> = _needsOnboarding.asStateFlow()
+
     private val _nearestGuardianInfo = MutableStateFlow<String?>("Buscando guardianes...")
     val nearestGuardianInfo: StateFlow<String?> = _nearestGuardianInfo.asStateFlow()
 
@@ -134,6 +137,28 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     init {
         listenToMyProfile()
         listenToFriendRequests()
+        checkOnboarding()
+    }
+
+    private fun checkOnboarding() {
+        viewModelScope.launch {
+            if (auth.currentUser == null) {
+                try {
+                    auth.signInAnonymously().await()
+                } catch (e: Exception) {
+                    Log.e(TAG, "Anonymous sign-in failed: ${e.message}")
+                    _needsOnboarding.value = true
+                    return@launch
+                }
+            }
+            val uid = auth.currentUser?.uid ?: run {
+                _needsOnboarding.value = true
+                return@launch
+            }
+            val nameSnap = database.reference.child("users").child(uid).child("name").get().await()
+            val name = nameSnap.getValue(String::class.java)
+            _needsOnboarding.value = name.isNullOrBlank()
+        }
     }
 
     private fun listenToMyProfile() {
@@ -408,6 +433,43 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun unregisterAsGuardian() {
+        viewModelScope.launch {
+            val uid = myUid ?: return@launch
+            database.reference.child("users").child(uid).child("isGuardian").setValue(false).await()
+            database.reference.child("active_guardians").child(uid).removeValue().await()
+            _isGuardian.value = false
+        }
+    }
+
+    fun saveInitialProfile(name: String, avatarBase64: String?) {
+        viewModelScope.launch {
+            val uid = myUid ?: return@launch
+            val ref = database.reference.child("users").child(uid)
+            val initial = buildMap<String, Any> {
+                put("name", name)
+                if (avatarBase64 != null) put("avatarBase64", avatarBase64)
+                put("isGuardian", false)
+                put("isVerified", false)
+                put("reputation", 0)
+                put("helpsCount", 0)
+                put("escortsCount", 0)
+                put("totalRating", 0.0)
+                put("ratingCount", 0)
+            }
+            ref.updateChildren(initial).await()
+            _needsOnboarding.value = false
+        }
+    }
+
+    fun updateName(name: String) {
+        viewModelScope.launch {
+            val uid = myUid ?: return@launch
+            database.reference.child("users").child(uid).child("name").setValue(name).await()
+            _userName.value = name
+        }
+    }
+
     fun requestEscort() {
         viewModelScope.launch {
             val uid = myUid ?: return@launch
@@ -438,8 +500,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 database.reference.child("users").child(req.guardianUid).child("ratingCount").setValue(ratingCount + 1)
                 
                 // Increment stats
-                val helpsSnap = database.reference.child("users").child(req.guardianUid).child("helpsCount").get().await()
-                database.reference.child("users").child(req.guardianUid).child("helpsCount").setValue((helpsSnap.getValue(Int::class.java) ?: 0) + 1)
                 val escSnap = database.reference.child("users").child(req.guardianUid).child("escortsCount").get().await()
                 database.reference.child("users").child(req.guardianUid).child("escortsCount").setValue((escSnap.getValue(Int::class.java) ?: 0) + 1)
             }
