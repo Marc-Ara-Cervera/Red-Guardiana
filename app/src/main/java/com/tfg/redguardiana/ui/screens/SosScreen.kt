@@ -42,9 +42,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.graphicsLayer
 import com.tfg.redguardiana.ui.FeedbackDialog
 import com.tfg.redguardiana.MainViewModel
 
@@ -100,12 +106,23 @@ fun SosScreen(viewModel: MainViewModel) {
             )
 
             // ALERTA ROJA
+            val infiniteTransition = rememberInfiniteTransition(label = "sosPulse")
+            val sosScale by infiniteTransition.animateFloat(
+                initialValue = 0.97f,
+                targetValue = 1.0f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(durationMillis = 900),
+                    repeatMode = RepeatMode.Reverse
+                ),
+                label = "sosScale"
+            )
             Button(
                 onClick = { viewModel.triggerSos(context) },
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary),
                 shape = RoundedCornerShape(24.dp),
                 modifier = Modifier
                     .fillMaxWidth()
+                    .graphicsLayer { scaleX = sosScale; scaleY = sosScale }
                     .shadow(20.dp, RoundedCornerShape(24.dp), ambientColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.4f))
             ) {
                 Box(modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp)) {

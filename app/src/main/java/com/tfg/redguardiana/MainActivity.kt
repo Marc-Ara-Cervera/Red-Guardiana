@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import com.tfg.redguardiana.ui.MainScreen
 import com.tfg.redguardiana.ui.screens.OnboardingScreen
 import com.tfg.redguardiana.ui.theme.RedGuardianaTheme
 
