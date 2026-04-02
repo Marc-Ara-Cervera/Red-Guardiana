@@ -12,9 +12,10 @@ import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import com.tfg.redguardiana.ui.theme.RedGuardianaTheme
+import com.tfg.redguardiana.ui.MainScreen
 import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
-import com.tfg.redguardiana.ui.MapScreen
 
 class MainActivity : ComponentActivity() {
 
@@ -40,9 +41,9 @@ class MainActivity : ComponentActivity() {
         checkPermissions()
 
         setContent {
-            MaterialTheme {
+            RedGuardianaTheme {
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    MapScreen(viewModel = viewModel)
+                    MainScreen(viewModel = viewModel)
                 }
             }
         }

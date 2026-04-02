@@ -11,7 +11,10 @@ data class StaticReport(
     val latitude: Double = 0.0,
     val longitude: Double = 0.0,
     val description: String = "",
-    val timestamp: Long = 0L
+    val timestamp: Long = 0L,
+    val senderUid: String = "",
+    val senderName: String = "Anónimo",
+    val senderPhotoBase64: String? = null
 ) {
     fun toLatLng(): LatLng = LatLng(latitude, longitude)
 }

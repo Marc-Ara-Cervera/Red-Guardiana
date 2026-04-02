@@ -5,6 +5,12 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.widget.Toast
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -156,7 +162,7 @@ fun MapScreen(viewModel: MainViewModel) {
                 showReportDialog = true
             }
         ) {
-            val safeHavenIcon = bitmapDescriptorFromVector(context, R.drawable.ic_safe_haven)
+            val safeHavenIcon = remember(context) { bitmapDescriptorFromVector(context, R.drawable.ic_safe_haven) }
 
             safeHavens.forEach { haven ->
                 Marker(
@@ -168,7 +174,7 @@ fun MapScreen(viewModel: MainViewModel) {
             }
 
             val guardianIcon = if (context.resources.getIdentifier("ic_green_dot_marker", "drawable", context.packageName) != 0) {
-                bitmapDescriptorFromVector(context, R.drawable.ic_green_dot_marker)
+                remember(context) { bitmapDescriptorFromVector(context, R.drawable.ic_green_dot_marker) }
             } else {
                 BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_GREEN)
             }
@@ -182,7 +188,7 @@ fun MapScreen(viewModel: MainViewModel) {
             }
 
             // Fase 3: Reportes anónimos — ahora con onClick para Issue 4
-            val reportIcon = bitmapDescriptorFromVector(context, R.drawable.ic_report_pin)
+            val reportIcon = remember(context) { bitmapDescriptorFromVector(context, R.drawable.ic_report_pin) }
             staticReports.forEach { report ->
                 Marker(
                     state = MarkerState(position = report.toLatLng()),
@@ -217,7 +223,7 @@ fun MapScreen(viewModel: MainViewModel) {
                 )
 
                 // Representación de punto (marcador interactivo con icono de punto)
-                val alertDotIcon = bitmapDescriptorFromVector(context, dotIconRes)
+                val alertDotIcon = remember(context, dotIconRes) { bitmapDescriptorFromVector(context, dotIconRes) }
                 Marker(
                     state = MarkerState(position = position),
                     title = label,
@@ -250,12 +256,16 @@ fun MapScreen(viewModel: MainViewModel) {
         }
 
         // Issue 3: Banner de modo alerta activo en la parte superior
-        if (activeAlertMode != null) {
+        AnimatedVisibility(
+            visible = activeAlertMode != null,
+            modifier = Modifier.align(Alignment.TopCenter),
+            enter = slideInVertically { -it } + fadeIn(),
+            exit = slideOutVertically { -it } + fadeOut()
+        ) {
             val bannerColor = if (activeAlertMode == "red") Color(0xFFF44336) else Color(0xFFFF9800)
             val bannerText = if (activeAlertMode == "red") "🆘 MODO SOS ACTIVO" else "⚠️ MODO PRECAUCIÓN ACTIVO"
             Column(
                 modifier = Modifier
-                    .align(Alignment.TopCenter)
                     .padding(top = 16.dp, start = 16.dp, end = 16.dp)
                     .fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -278,10 +288,14 @@ fun MapScreen(viewModel: MainViewModel) {
 
         // Se superpondrán los controles aquí
         // Barra de búsqueda / Top bar del mapa
+        val searchBarTopPadding by animateDpAsState(
+            targetValue = if (activeAlertMode != null) 72.dp else 16.dp,
+            label = "searchBarTopPadding"
+        )
         Box(
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .padding(top = 16.dp, start = 16.dp, end = 16.dp)
+                .padding(top = searchBarTopPadding, start = 16.dp, end = 16.dp)
                 .fillMaxWidth()
         ) {
             Surface(
