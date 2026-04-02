@@ -43,7 +43,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.tfg.redguardiana.MainViewModel
 import java.io.ByteArrayOutputStream
@@ -58,6 +57,15 @@ fun OnboardingScreen(viewModel: MainViewModel) {
     val context = LocalContext.current
     var name by remember { mutableStateOf("") }
     var avatarBase64 by remember { mutableStateOf<String?>(null) }
+
+    val avatarBitmap = remember(avatarBase64) {
+        avatarBase64?.let { b64 ->
+            try {
+                val bytes = Base64.decode(b64, Base64.DEFAULT)
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+            } catch (e: Exception) { null }
+        }
+    }
 
     val imagePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
@@ -137,28 +145,15 @@ fun OnboardingScreen(viewModel: MainViewModel) {
                 .clickable { imagePickerLauncher.launch("image/*") },
             color = MaterialTheme.colorScheme.surfaceVariant
         ) {
-            if (avatarBase64 != null) {
-                val bytes = Base64.decode(avatarBase64, Base64.DEFAULT)
-                val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-                if (bmp != null) {
-                    Image(
-                        bitmap = bmp.asImageBitmap(),
-                        contentDescription = "Avatar",
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .size(120.dp)
-                            .clip(CircleShape)
-                    )
-                } else {
-                    Icon(
-                        imageVector = Icons.Filled.Person,
-                        contentDescription = "Avatar placeholder",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier
-                            .size(64.dp)
-                            .padding(28.dp)
-                    )
-                }
+            if (avatarBitmap != null) {
+                Image(
+                    bitmap = avatarBitmap.asImageBitmap(),
+                    contentDescription = "Avatar",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(120.dp)
+                        .clip(CircleShape)
+                )
             } else {
                 Icon(
                     imageVector = Icons.Filled.Person,
